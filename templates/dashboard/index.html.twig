@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Автосалон - Статистика</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+
+<body>
+    <h1>Автосалон - Панель управления</h1>
+
+    <h2>📊 Основная статистика</h2>
+
+    <div>
+        <h3>Средний чек: {{ average_order_amount|number_format(0, ',', ' ') }} руб.</h3>
+
+        <h3>Самый дорогой автомобиль:</h3>
+        {% if most_expensive_car %}
+        <p>{{ most_expensive_car.name }} - {{ most_expensive_car.price|number_format(0, ',', ' ') }} руб.</p>
+        {% else %}
+        <p>Нет данных</p>
+        {% endif %}
+    </div>
+
+    <h2> Топ-3 клиентов по потраченным деньгам</h2>
+    <table border="1" cellpadding="8" cellspacing="0">
+        <tr>
+            <th>Место</th>
+            <th>Имя</th>
+            <th>Email</th>
+            <th>Кол-во заказов</th>
+            <th>Всего потратил</th>
+        </tr>
+        {% for customer in top_customers %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ customer.name }}</td>
+            <td>{{ customer.email }}</td>
+            <td>{{ customer.order_count }}</td>
+            <td>{{ customer.total_spent|number_format(0, ',', ' ') }} руб.</td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="5">Нет данных о клиентах</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <h2> Все клиенты</h2>
+    <table border="1" cellpadding="8" cellspacing="0">
+        <tr>
+            <th>Имя</th>
+            <th>Email</th>
+            <th>Кол-во заказов</th>
+            <th>Статус</th>
+        </tr>
+        {% for customer in customers %}
+        <tr>
+            <td>{{ customer.name }}</td>
+            <td>{{ customer.email }}</td>
+            <td>{{ customer.order_count }}</td>
+            <td>
+                {% if customer.order_count == 0 %}
+                Новый
+                {% elseif customer.order_count == 1 %}
+                Разовый
+                {% elseif customer.order_count > 5 %}
+                <strong>Постоянный</strong>
+                {% else %}
+                Повторный
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="4">Нет клиентов</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <h2>Последние заказы (с суммами)</h2>
+    <table border="1" cellpadding="8" cellspacing="0">
+        <tr>
+            <th>ID заказа</th>
+            <th>Клиент</th>
+            <th>Дата</th>
+            <th>Сумма</th>
+        </tr>
+        {% for order in recent_orders %}
+        <tr>
+            <td>#{{ order.id }}</td>
+            <td>{{ order.customer_name }}</td>
+            <td>{{ order.created_at|date('d.m.Y') }}</td>
+            <td>{{ order.total_amount|number_format(0, ',', ' ') }} руб.</td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="4">Нет заказов</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <h2> Пояснения</h2>
+    <ul>
+        <li><strong>Новый</strong> - 0 заказов</li>
+        <li><strong>Разовый</strong> - 1 заказ</li>
+        <li><strong>Повторный</strong> - 2-5 заказов</li>
+        <li><strong>Постоянный</strong> - более 5 заказов</li>
+    </ul>
+</body>
+
+</html>
